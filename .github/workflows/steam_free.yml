@@ -1,0 +1,48 @@
+name: Steam Free Tracker
+
+on:
+  schedule:
+    - cron: '0 */2 * * *'
+  workflow_dispatch:
+    inputs:
+      show_all:
+        description: 'Отправить актуальные раздачи без учёта seen_games.json (true/false)'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Steam free giveaways check
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          SHOW_ALL: ${{ github.event.inputs.show_all }}
+        run: |
+          if [ "$SHOW_ALL" = "true" ]; then
+            python steam_free_once.py --all
+          else
+            python steam_free_once.py
+          fi
+
+      - name: Save seen_games.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add seen_games.json || true
+          if ! git diff --staged --quiet; then
+            git commit -m "Update seen_games.json"
+            git push
+          fi
