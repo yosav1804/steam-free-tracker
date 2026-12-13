@@ -144,6 +144,8 @@ def run_once(show_all: bool = False):
         save_seen(seen)
 
     print(f"✅ Готово. Отправлено карточек: {sent_count}")
+    if sent_count == 0:
+        tg_send_message(tg_api, chat_id, 'Steam Free Tracker: новых бесплатных раздач пока нет.', None)
 
 
 if __name__ == '__main__':
